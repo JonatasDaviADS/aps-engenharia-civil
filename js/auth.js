@@ -131,7 +131,10 @@ async function atualizarTelaLogin() {
   form.classList.add("d-none"); // esconde formulário
   painel.classList.remove("d-none"); // mostra painel
   aplicarPermissoes(perfil ? perfil.papel : "visitante"); // menu do papel
-  if (perfil && perfil.papel === "engenheiro") carregarClientes(); // lista do cadastro de obra
+  if (perfil && perfil.papel === "engenheiro") {
+    carregarClientes(); // select de clientes (cadastro de obra)
+    carregarObrasDoDiario(); // select de obras (diário)
+  }
 }
 
 // Liga os botões quando a página termina de carregar

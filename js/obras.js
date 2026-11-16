@@ -39,6 +39,39 @@ async function carregarClientes() {
     select.appendChild(opcao);
   });
 }
+
+// Preenche o select "Obra / Contratante" do Diário com as obras de banco.
+// O engenheiro enxerga TODAS (a RLS permite); o cliente não chega aqui.
+async function carregarObrasDoDiario() {
+  const select = document.getElementById("obra-selecionada");
+  if (!select) return; // proteção: se o select não existir, não faz nada
+
+  // Pede ao banco: id, codigo e nome, ordenado pelo código
+  const { data, error } = await clienteSupabase
+    .from("obras")
+    .select("id, codigo, nome")
+    .order("codigo", { ascending: true });
+  select.innerHTML = ""; // limpa as opções antigas (só apagando: seguro)
+
+  // Se deu erro ou não há obras, mostra uma opção travada
+  if (error || !data || data.length === 0) {
+    const vazia = document.createElement("option");
+    vazia.textContent = "Nenhuma obra cadastrada";
+    vazia.value = "";
+    vazia.disabled = true;
+    select.appendChild(vazia);
+    return;
+  }
+
+  // Uma <option> por obra: o Value é o uuid, o Texto é "código - nome"
+  data.forEach((obra) => {
+    const opcao = document.createElement("option");
+    opcao.value = obra.id;
+    opcao.textContent = `${obra.codigo} - ${obra.nome}`; // textContent = seguro
+    select.appendChild(opcao);
+  });
+}
+
 // Chamada quando o formulário é enviado
 async function cadastrarObra(evento) {
   evento.preventDefault(); // impede a página de recarregar
@@ -83,6 +116,7 @@ async function cadastrarObra(evento) {
     "success",
   );
   document.getElementById("form-obra").reset(); // limpa o formulário
+  carregarObrasDoDiario(); // atualiza o select do diário com a obra nova
 }
 
 // Liga o formulário quando a página termina de carregar

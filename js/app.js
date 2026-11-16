@@ -134,7 +134,7 @@ let relatorios = carregarJSON(CHAVE_RELATORIOS, [...RELATORIOS_EXEMPLO]);
 
 // Cria as <option> dos dois selects a partir de OBRAS (config.js)
 function preencherSelectsDeObra() {
-  ["obra-selecionada", "obra-cliente"].forEach((id) => {
+  ["obra-cliente"].forEach((id) => {
     const select = document.getElementById(id);
     select.innerHTML = ""; // só apagando: seguro
     Object.keys(OBRAS).forEach((chave) => {
@@ -189,12 +189,29 @@ function renderizarTimeline() {
   });
 }
 
-// Engenheiro publica uma nova vistoria
-function adicionarRelatorio() {
-  const obra = document.getElementById("obra-selecionada").value; // "a" ou "b"
+// Trava contra clique duplo: enquanto está gravando, ignora novos cliques
+let publicando = false;
+
+// Engenheiro publica uma nova vistoria NO BANCO (tabela "diario")
+async function adicionarRelatorio() {
+  if (publicando) return; // já tem uma gravação em andamento
+
+  const selectObra = document.getElementById("obra-selecionada");
+  const obraId = selectObra.value; // agora é o uuid da obra
   const texto = document.getElementById("relatorio-texto").value.trim();
   const foto = document.getElementById("foto-url").value.trim();
 
+  // Validação 1: precisa existir uma obra escolhida
+  if (obraId === "") {
+    mostrarAviso(
+      "aviso-diario",
+      "Escolha uma obra antes de publicar.",
+      "warning",
+    );
+    return;
+  }
+
+  // Validação 2: precisa ter texto
   if (texto === "") {
     mostrarAviso(
       "aviso-diario",
@@ -204,21 +221,37 @@ function adicionarRelatorio() {
     return;
   }
 
-  relatorios.unshift({
-    obra: obra, // agora o campo "Obra / Contratante" é realmente usado
-    data: new Date().toLocaleDateString("pt-BR"),
+  publicando = true;
+
+  // Insere uma linha em "diario". id e criado_em o banco preenche sozinho.
+  const { error } = await clienteSupabase.from("diario").insert({
+    obra_id: obraId,
+    // data de HOJE no fuso do navegador, no formato AAAA-MM-DD
+    data: new Date().toLocaleDateString("sv-SE"),
     texto: texto,
-    foto: foto !== "" ? foto : "Registro fotográfico anexado",
+    foto_url: foto !== "" ? foto : null, // legenda é opcional (null = vazio)
   });
 
-  salvarJSON(CHAVE_RELATORIOS, relatorios);
-  renderizarTimeline();
+  publicando = false;
+
+  if (error) {
+    console.error(error); // detalhes só no Console
+    mostrarAviso(
+      "aviso-diario",
+      "Não foi possível publicar a vistoria.",
+      "danger",
+    );
+    return;
+  }
+
+  // Nome da obra para a mensagem: pega o texto da <option> escolhida
+  const nomeObra = selectObra.options[selectObra.selectedIndex].textContent;
 
   document.getElementById("relatorio-texto").value = "";
   document.getElementById("foto-url").value = "";
   mostrarAviso(
     "aviso-diario",
-    `Vistoria publicada em "${OBRAS[obra].nome}".`,
+    `Vistoria publicada em "${nomeObra}".`,
     "success",
   );
 }
