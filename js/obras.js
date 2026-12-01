@@ -72,6 +72,22 @@ async function carregarObrasDoDiario() {
   });
 }
 
+// Apaga do HTML os dados do engenheiro (clientes e obras).
+// Roda quando ninguém está logado: assim, um cliente que entrar depois
+// no mesmo navegador não encontra nomes de outros clientes na página.
+function limparPainelEngenheiro() {
+  // Lista de clientes: volta ao texto inicial
+  const clientes = document.getElementById("cad-cliente");
+  clientes.innerHTML = ""; // só apagando: seguro
+  const aviso = document.createElement("option");
+  aviso.value = "";
+  aviso.textContent = "Faça login como engenheiro";
+  clientes.appendChild(aviso);
+
+  // Lista de obras do diário: fica vazia
+  document.getElementById("obra-selecionada").innerHTML = "";
+}
+
 // Chamada quando o formulário é enviado
 async function cadastrarObra(evento) {
   evento.preventDefault(); // impede a página de recarregar

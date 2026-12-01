@@ -119,6 +119,7 @@ async function atualizarTelaLogin() {
     painel.classList.add("d-none"); // esconde painel
     aplicarPermissoes("visitante"); // menu de visitante
     limparPortal();
+    limparPainelEngenheiro(); // apaga clientes e obras do engenheiro
     return;
   }
 
@@ -144,7 +145,7 @@ async function atualizarTelaLogin() {
 
 // Liga os botões quando a página termina de carregar
 document.addEventListener("DOMContentLoaded", () => {
-  aplicarPermissoes("visitante"); // menu de vistante
+  aplicarPermissoes("visitante"); // menu de visitante
   document.getElementById("form-login").addEventListener("submit", entrar);
   document.getElementById("btn-sair").addEventListener("click", sair);
   atualizarTelaLogin(); // ajusta o menu conforme a sessão salva
