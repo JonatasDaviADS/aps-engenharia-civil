@@ -135,11 +135,17 @@ async function atualizarTelaLogin() {
     carregarClientes(); // select de clientes (cadastro de obra)
     carregarObrasDoDiario(); // select de obras (diário)
   }
+  // cliente e engenheiro têm Portal: carrega as obras que a RLS permite
+  if (perfil && (perfil.papel === "cliente" || perfil.papel === "engenheiro")) {
+    carregarPortal();
+  }
 }
 
 // Liga os botões quando a página termina de carregar
 document.addEventListener("DOMContentLoaded", () => {
-  aplicarPermissoes("visitante"); // começa restrito, evita "piscar" o menu
+  aplicarPermissoes("visitante"); // menu de vistante
+  limparPortal(); // apaga qualquer dado de portal da tela
+  return;
   document.getElementById("form-login").addEventListener("submit", entrar);
   document.getElementById("btn-sair").addEventListener("click", sair);
   atualizarTelaLogin(); // ajusta o menu conforme a sessão salva

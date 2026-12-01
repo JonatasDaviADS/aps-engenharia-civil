@@ -100,94 +100,7 @@ function calcularQuantitativos() {
   document.getElementById("resultado-calculo").classList.remove("d-none");
 }
 
-// ---------- Diário de campo (RF03) e Portal do Cliente (RF06) ----------
-
-const CHAVE_RELATORIOS = "aps.relatorios";
-
-// Relatórios de exemplo (FICTÍCIOS), usados na primeira vez que o sistema abre
-const RELATORIOS_EXEMPLO = [
-  {
-    obra: "a",
-    data: "14/10/2026",
-    texto:
-      "Vistoria inicial concluída. Registro fotográfico do canteiro anexado e medições dos cômodos validadas com o contratante.",
-    foto: "Foto 01: Esquadrias e prumo de parede conferidos",
-  },
-  {
-    obra: "a",
-    data: "10/10/2026",
-    texto:
-      "Abertura formal do projeto e assinatura da ordem de serviço com regime de reembolso de materiais.",
-    foto: "Doc: Contrato assinado pelas partes",
-  },
-  {
-    obra: "b",
-    data: "20/09/2026",
-    texto:
-      "Visita técnica aos banheiros. Levantamento de áreas e diagnóstico de umidade nas paredes.",
-    foto: "Foto 01: Estado atual do banheiro social",
-  },
-];
-
-// Carrega do navegador. Se for a 1ª vez, usa uma CÓPIA dos exemplos.
-let relatorios = carregarJSON(CHAVE_RELATORIOS, [...RELATORIOS_EXEMPLO]);
-
-// Cria as <option> dos dois selects a partir de OBRAS (config.js)
-function preencherSelectsDeObra() {
-  ["obra-cliente"].forEach((id) => {
-    const select = document.getElementById(id);
-    select.innerHTML = ""; // só apagando: seguro
-    Object.keys(OBRAS).forEach((chave) => {
-      const opcao = criarElemento("option", OBRAS[chave].nome);
-      opcao.value = chave; // o "value" é a chave: "a" ou "b"
-      select.appendChild(opcao);
-    });
-  });
-}
-
-// Desenha a linha do tempo SÓ da obra escolhida no portal (RNF02)
-function renderizarTimeline() {
-  const chaveObra = document.getElementById("obra-cliente").value;
-  const obra = OBRAS[chaveObra];
-  if (!obra) return; // proteção: se nenhuma obra estiver selecionada, não faz nada
-
-  // Os cartões de status e regime vêm da obra escolhida
-  document.getElementById("cli-status").textContent = obra.status;
-  document.getElementById("cli-regime").textContent = obra.regime;
-
-  const container = document.getElementById("timeline-container");
-  container.innerHTML = ""; // só apagando: seguro
-
-  // filter = "fique só com os relatórios desta obra"
-  // (relatórios antigos, sem o campo obra, contam como "a")
-  const doCliente = relatorios.filter((r) => (r.obra || "a") === chaveObra);
-
-  if (doCliente.length === 0) {
-    container.appendChild(
-      criarElemento(
-        "p",
-        "Nenhuma vistoria registrada ainda.",
-        "text-muted mb-0",
-      ),
-    );
-    return;
-  }
-
-  doCliente.forEach((item) => {
-    const bloco = criarElemento("div", null, "timeline-item");
-    bloco.appendChild(
-      criarElemento("div", item.data, "fw-bold text-gold small"),
-    );
-    bloco.appendChild(criarElemento("p", item.texto, "mb-1 text-dark"));
-
-    const selo = criarElemento("span", null, "badge bg-light text-navy border");
-    selo.appendChild(criarElemento("i", null, "bi bi-paperclip me-1"));
-    selo.appendChild(document.createTextNode(item.foto));
-    bloco.appendChild(selo);
-
-    container.appendChild(bloco);
-  });
-}
+// ---------- Diário de campo (RF03) ----------
 
 // Trava contra clique duplo: enquanto está gravando, ignora novos cliques
 let publicando = false;
@@ -256,16 +169,137 @@ async function adicionarRelatorio() {
   );
 }
 
-// Volta aos dados de exemplo (use antes de apresentar)
-function restaurarExemplos() {
-  relatorios = [...RELATORIOS_EXEMPLO];
-  salvarJSON(CHAVE_RELATORIOS, relatorios);
-  renderizarTimeline();
-  mostrarAviso(
-    "aviso-diario",
-    "Exemplos restaurados. Confira no Portal do Cliente.",
-    "success",
-  );
+// ---------- Portal do Cliente (RF06): lê do BANCO ----------
+// A RLS do banco decide o que cada pessoa enxerga:
+//   cliente    -> só as obras (e o diário) dele
+//   engenheiro -> todas
+
+// Obras que o banco liberou para quem está logado
+let obrasPortal = [];
+
+// "2026-11-16" -> "16/11/2026" (sem usar Date, para não errar o dia por fuso)
+function formatarData(iso) {
+  const [ano, mes, dia] = iso.split("-");
+  return `${dia}/${mes}/${ano}`;
+}
+
+// Troca o conteúdo da linha do tempo por uma frase simples
+function mostrarTextoNaTimeline(texto) {
+  const container = document.getElementById("timeline-container");
+  container.innerHTML = ""; // só apagando: seguro
+  container.appendChild(criarElemento("p", texto, "text-muted mb-0"));
+}
+
+// Apaga tudo do portal (usado quando ninguém está logado)
+function limparPortal() {
+  obrasPortal = [];
+  document.getElementById("obra-cliente").innerHTML = "";
+  document.getElementById("bloco-obra-cliente").classList.add("d-none");
+  document.getElementById("cli-status").textContent = "—";
+  document.getElementById("cli-regime").textContent = "—";
+  document.getElementById("timeline-container").innerHTML = "";
+}
+
+// Busca no banco as obras da pessoa logada e monta o portal
+async function carregarPortal() {
+  const select = document.getElementById("obra-cliente");
+  const bloco = document.getElementById("bloco-obra-cliente");
+
+  const { data, error } = await clienteSupabase
+    .from("obras")
+    .select("id, codigo, nome, status, regime")
+    .order("codigo", { ascending: true });
+
+  if (error) console.error(error); // detalhes só no Console
+  obrasPortal = error || !data ? [] : data;
+
+  select.innerHTML = ""; // limpa as opções antigas
+
+  // Sem obras: avisa e para
+  if (obrasPortal.length === 0) {
+    bloco.classList.add("d-none");
+    document.getElementById("cli-status").textContent = "—";
+    document.getElementById("cli-regime").textContent = "—";
+    mostrarTextoNaTimeline(
+      error
+        ? "Não foi possível carregar suas obras."
+        : "Nenhuma obra vinculada à sua conta ainda.",
+    );
+    return;
+  }
+
+  // Uma <option> por obra: o value é o uuid, o texto é "código - nome"
+  obrasPortal.forEach((obra) => {
+    const opcao = document.createElement("option");
+    opcao.value = obra.id;
+    opcao.textContent = `${obra.codigo} - ${obra.nome}`;
+    select.appendChild(opcao);
+  });
+
+  // O seletor só aparece se houver MAIS de uma obra
+  bloco.classList.toggle("d-none", obrasPortal.length < 2);
+
+  await renderizarTimeline(); // desenha a obra que está selecionada
+}
+
+// Desenha status, regime e a linha do tempo da obra escolhida
+async function renderizarTimeline() {
+  const idObra = document.getElementById("obra-cliente").value;
+  const obra = obrasPortal.find((o) => o.id === idObra);
+  if (!obra) return; // proteção: nenhuma obra selecionada
+
+  // Os cartões de status e regime vêm da linha da obra no banco
+  document.getElementById("cli-status").textContent = obra.status;
+  document.getElementById("cli-regime").textContent = obra.regime || "—";
+
+  mostrarTextoNaTimeline("Carregando vistorias...");
+
+  // Diário desta obra, do mais novo para o mais antigo
+  const { data, error } = await clienteSupabase
+    .from("diario")
+    .select("data, texto, foto_url")
+    .eq("obra_id", idObra)
+    .order("data", { ascending: false })
+    .order("criado_em", { ascending: false });
+
+  // Se a pessoa trocou de obra enquanto carregava, descarta este resultado
+  if (document.getElementById("obra-cliente").value !== idObra) return;
+
+  if (error) {
+    console.error(error);
+    mostrarTextoNaTimeline("Não foi possível carregar as vistorias.");
+    return;
+  }
+
+  if (data.length === 0) {
+    mostrarTextoNaTimeline("Nenhuma vistoria registrada ainda.");
+    return;
+  }
+
+  const container = document.getElementById("timeline-container");
+  container.innerHTML = ""; // só apagando: seguro
+
+  data.forEach((item) => {
+    const bloco = criarElemento("div", null, "timeline-item");
+    bloco.appendChild(
+      criarElemento("div", formatarData(item.data), "fw-bold text-gold small"),
+    );
+    bloco.appendChild(criarElemento("p", item.texto, "mb-1 text-dark"));
+
+    // A legenda é opcional: só cria o selo se existir
+    if (item.foto_url) {
+      const selo = criarElemento(
+        "span",
+        null,
+        "badge bg-light text-navy border",
+      );
+      selo.appendChild(criarElemento("i", null, "bi bi-paperclip me-1"));
+      selo.appendChild(document.createTextNode(item.foto_url));
+      bloco.appendChild(selo);
+    }
+
+    container.appendChild(bloco);
+  });
 }
 
 // Monta o link do WhatsApp usando os valores do config.js
@@ -275,13 +309,10 @@ function configurarWhatsapp() {
   link.href = `https://wa.me/${CONFIG.whatsappNumero}?text=${mensagem}`;
 }
 
-// Ordem importa: primeiro cria as opções, depois desenha a linha do tempo
-function iniciarPortal() {
-  preencherSelectsDeObra();
+// Quando a pessoa troca a obra no seletor, redesenha a linha do tempo
+document.addEventListener("DOMContentLoaded", () => {
   document
     .getElementById("obra-cliente")
     .addEventListener("change", renderizarTimeline);
-  renderizarTimeline();
-}
-document.addEventListener("DOMContentLoaded", iniciarPortal);
+});
 document.addEventListener("DOMContentLoaded", configurarWhatsapp);
