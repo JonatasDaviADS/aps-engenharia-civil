@@ -118,6 +118,7 @@ async function atualizarTelaLogin() {
     form.classList.remove("d-none"); // mostra formulário
     painel.classList.add("d-none"); // esconde painel
     aplicarPermissoes("visitante"); // menu de visitante
+    limparPortal();
     return;
   }
 
@@ -144,8 +145,6 @@ async function atualizarTelaLogin() {
 // Liga os botões quando a página termina de carregar
 document.addEventListener("DOMContentLoaded", () => {
   aplicarPermissoes("visitante"); // menu de vistante
-  limparPortal(); // apaga qualquer dado de portal da tela
-  return;
   document.getElementById("form-login").addEventListener("submit", entrar);
   document.getElementById("btn-sair").addEventListener("click", sair);
   atualizarTelaLogin(); // ajusta o menu conforme a sessão salva
