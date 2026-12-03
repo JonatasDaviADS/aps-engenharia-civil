@@ -40,7 +40,7 @@ function criarElemento(tag, texto, classes) {
 }
 
 // Lista de TODAS as abas do sistema (os nomes batem com os ids do HTML)
-const ABAS = ["institucional", "engenheiro", "orcamento", "cliente", "login"];
+const ABAS = ["institucional", "engenheiro", "cliente", "login"];
 
 function trocarAba(abaId) {
   // trava: só abre a aba se o papel atual pode vê-la
@@ -64,6 +64,23 @@ function trocarAba(abaId) {
   });
 }
 
+// Sub-abas do Painel do Engenheiro (os nomes batem com os ids do HTML):
+// botão = btn-sub-NOME, bloco = sub-NOME)
+const SUBABAS = ["criar-cliente", "obra", "calculadora", "diario", "orcamento"];
+
+function trocarSubAba(id) {
+  SUBABAS.forEach((nome) => {
+    // mostra só o bloco escolhido, esconde os outros
+    document
+      .getElementById(`sub-${nome}`)
+      .classList.toggle("d-none", nome !== id);
+
+    // marca o botão escolhido
+    document
+      .getElementById(`btn-sub-${nome}`)
+      .classList.toggle("active", nome === id);
+  });
+}
 // Calculadora Técnica de Insumos com Margem de Perda (RF04)
 function calcularQuantitativos() {
   const comp = parseFloat(document.getElementById("comprimento").value);

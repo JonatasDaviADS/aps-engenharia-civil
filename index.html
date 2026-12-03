@@ -38,10 +38,7 @@
         <button class="btn btn-nav" id="btn-tab-engenheiro" onclick="trocarAba('engenheiro')">
           <i class="bi bi-calculator me-1"></i> Painel do Engenheiro
         </button>
-        <!--NOVO: Botão da aba Orçamento Técnico-->
-        <button class="btn btn-nav" id="btn-tab-orcamento" onclick="trocarAba('orcamento')">
-          <i class="bi bi-file-earmark-text me-1"></i> Orçamento Técnico
-        </button>
+        
         <button class="btn btn-nav" id="btn-tab-cliente" onclick="trocarAba('cliente')">
           <i class="bi bi-person-badge me-1"></i> Portal do Cliente
         </button>
@@ -124,163 +121,203 @@
       </div>
     </section>
 
-    <!-- ABA 2: PAINEL DO ENGENHEIRO (RF03, RF04, RF05) -->
+      <!-- ABA 2: PAINEL DO ENGENHEIRO (RF03, RF04, RF05) -->
     <section id="aba-engenheiro" class="tab-pane-custom d-none">
-            <!-- ===== CADASTRAR OBRA (somente engenheiro) ===== -->
-      <div class="card shadow-sm mb-4" id="card-cadastrar-obra">
-        <div class="card-body p-4">
-          <h2 class="h5 mb-3">
-            <i class="bi bi-plus-circle me-1"></i> Cadastrar obra
-          </h2>
 
-          <form id="form-obra" novalidate>
-            <div class="mb-3">
-              <label for="obra-nome" class="form-label">Nome da obra</label>
-              <input type="text" id="obra-nome" class="form-control"
-                     maxlength="120" required />
-            </div>
+      <div class="mb-4 pb-2 border-bottom">
+        <h2 class="h4 fw-bold text-navy mb-0">Painel do Engenheiro</h2>
+        <small class="text-muted">Clientes, obras, vistorias, cálculos e orçamentos</small>
+      </div>
 
-            <div class="mb-3">
-              <label for="obra-local" class="form-label">Endereço / local</label>
-              <input type="text" id="obra-local" class="form-control"
-                     maxlength="200" />
-            </div>
+      <!-- Sub-menu: cada botão mostra um bloco abaixo (trocarSubAba no app.js) -->
+      <div class="d-flex flex-wrap gap-2 mb-4" id="sub-menu-engenheiro">
+        <button class="btn btn-sm btn-outline-secondary" id="btn-sub-criar-cliente" onclick="trocarSubAba('criar-cliente')">
+          <i class="bi bi-person-plus me-1"></i> Criar Cliente
+        </button>
+        <button class="btn btn-sm btn-outline-secondary active" id="btn-sub-obra" onclick="trocarSubAba('obra')">
+          <i class="bi bi-plus-circle me-1"></i> Cadastrar Obra
+        </button>
+        <button class="btn btn-sm btn-outline-secondary" id="btn-sub-calculadora" onclick="trocarSubAba('calculadora')">
+          <i class="bi bi-calculator me-1"></i> Calculadora
+        </button>
+        <button class="btn btn-sm btn-outline-secondary" id="btn-sub-diario" onclick="trocarSubAba('diario')">
+          <i class="bi bi-journal-plus me-1"></i> Diário de Campo
+        </button>
+        <button class="btn btn-sm btn-outline-secondary" id="btn-sub-orcamento" onclick="trocarSubAba('orcamento')">
+          <i class="bi bi-file-earmark-text me-1"></i> Orçamento Técnico
+        </button>
+      </div>
 
-            <div class="mb-3">
-              <label for="obra-regime" class="form-label">Regime de contratação</label>
-              <select id="obra-regime" class="form-select">
-                <option value="Empreitada global">Empreitada global</option>
-                <option value="Reembolso com comprovante fiscal">Reembolso com comprovante fiscal</option>
-              </select>
-            </div>
-
-            <div class="mb-3">
-              <label for="cad-cliente" class="form-label">Cliente</label>
-              <select id="cad-cliente" class="form-select" required>
-                <option value="">Faça login como engenheiro</option>
-              </select>
-              <div class="form-text">
-                Só aparecem clientes com conta já criada pelo administrador.
-              </div>
-            </div>
-
-            <button type="submit" id="btn-cadastrar-obra" class="btn btn-primary w-100">
-              Cadastrar obra
-            </button>
-          </form>
-
-          <div id="obra-msg" class="mt-3" role="alert"></div>
+      <!-- ===== SUB 1: CRIAR CLIENTE (esqueleto; o formulário entra na próxima etapa) ===== -->
+      <div id="sub-criar-cliente" class="d-none">
+        <div class="card shadow-sm border-0">
+          <div class="card-body p-4">
+            <h3 class="h5 fw-bold text-navy mb-2">Criar cliente</h3>
+            <p class="text-muted mb-0">Em construção: o cadastro de clientes entra na próxima etapa.</p>
+          </div>
         </div>
       </div>
 
-      <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
-        <div>
-          <h2 class="h4 fw-bold text-navy mb-0">Painel Operacional do Engenheiro</h2>
-          <small class="text-muted">Gestão de vistorias técnicas e memorial de cálculo de insumos</small>
-          </div>
-          
-        </div>
+      <!-- ===== SUB 2: CADASTRAR OBRA ===== -->
+      <div id="sub-obra">
+        <div class="card shadow-sm" id="card-cadastrar-obra">
+          <div class="card-body p-4">
+            <h2 class="h5 mb-3">
+              <i class="bi bi-plus-circle me-1"></i> Cadastrar obra
+            </h2>
 
-      <div class="row g-4">
-        <!-- Calculadora de Quantitativos -->
-        <div class="col-lg-6">
-          <div class="card shadow-sm border-0 h-100">
-            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
-              <h5 class="card-title mb-0 fw-bold text-navy">
-                <i class="bi bi-calculator me-1 text-gold"></i> Calculadora de Revestimento
-              </h5>
-              <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">
-                Regra Técnica: +10% Perda
-              </span>
-            </div>
-
-            <div class="card-body">
+            <form id="form-obra" novalidate>
               <div class="mb-3">
-                <label for="comprimento" class="form-label fw-semibold text-secondary">Comprimento do Cômodo (m):</label>
-                <div class="input-group">
-                  <span class="input-group-text"><i class="bi bi-arrow-left-right"></i></span>
-                  <input type="number" id="comprimento" class="form-control" step="0.01" placeholder="Ex: 4.50">
-                </div>
-              </div>
-              
-              <div class="mb-3">
-                <label for="largura" class="form-label fw-semibold text-secondary">Largura do Cômodo (m):</label>
-                <div class="input-group">
-                  <span class="input-group-text"><i class="bi bi-arrow-up-down"></i></span>
-                  <input type="number" id="largura" class="form-control" step="0.01" placeholder="Ex: 3.20">
-                </div>
+                <label for="obra-nome" class="form-label">Nome da obra</label>
+                <input type="text" id="obra-nome" class="form-control"
+                       maxlength="120" required />
               </div>
 
-              <button class="btn btn-navy w-100 py-2 fw-semibold" onclick="calcularQuantitativos()">
-                <i class="bi bi-cpu me-1"></i> Processar Memória de Cálculo
+              <div class="mb-3">
+                <label for="obra-local" class="form-label">Endereço / local</label>
+                <input type="text" id="obra-local" class="form-control"
+                       maxlength="200" />
+              </div>
+
+              <div class="mb-3">
+                <label for="obra-regime" class="form-label">Regime de contratação</label>
+                <select id="obra-regime" class="form-select">
+                  <option value="Empreitada global">Empreitada global</option>
+                  <option value="Reembolso com comprovante fiscal">Reembolso com comprovante fiscal</option>
+                </select>
+              </div>
+
+              <div class="mb-3">
+                <label for="cad-cliente" class="form-label">Cliente</label>
+                <select id="cad-cliente" class="form-select" required>
+                  <option value="">Faça login como engenheiro</option>
+                </select>
+                <div class="form-text">
+                  Só aparecem clientes com conta já criada pelo administrador.
+                </div>
+              </div>
+
+              <button type="submit" id="btn-cadastrar-obra" class="btn btn-primary w-100">
+                Cadastrar obra
               </button>
-              <div id="aviso-calc" class="d-none" role="alert" aria-live="polite"></div>
+            </form>
 
-              <div id="resultado-calculo" class="result-box p-3 rounded-3 mt-3 d-none">
-                <h6 class="fw-bold text-navy mb-3 border-bottom pb-2">
-                  <i class="bi bi-clipboard-data me-1"></i> Resumo para Solicitação de Materiais (SM):
-                </h6>
-                <div class="row g-2 text-dark">
-                  <div class="col-6">Área Líquida:</div>
-                  <div class="col-6 text-end fw-bold"><span id="res-area">0.00</span> m²</div>
-
-                  <div class="col-6">Piso (+10% quebra):</div>
-                  <div class="col-6 text-end fw-bold text-gold"><span id="res-piso">0.00</span> m²</div>
-
-                  <div class="col-6">Argamassa Estimada:</div>
-                  <div class="col-6 text-end fw-bold"><span id="res-argamassa">0.0</span> kg</div>
-
-                  <div class="col-6">Rejunte Estimado:</div>
-                  <div class="col-6 text-end fw-bold"><span id="res-rejunte">0.0</span> kg</div>
-                </div>
-
-                <small class="text-muted d-block mt-2">
-                  *Consumos médios adotados (a validar com o engenheiro): 5 kg/m² para argamassa colante e 0,5 kg/m² para rejunte.
-                </small>
-              </div>
-            </div>
+            <div id="obra-msg" class="mt-3" role="alert"></div>
           </div>
         </div>
+      </div>
 
-        <!-- Formulário de Diário de Visita de Campo -->
-        <div class="col-lg-6">
-          <div class="card shadow-sm border-0 h-100">
-            <div class="card-header bg-white py-3">
-              <h5 class="card-title mb-0 fw-bold text-navy">
-                <i class="bi bi-journal-plus me-1 text-gold"></i> Novo Registro de Diário de Campo
-              </h5>
-            </div>
-            <div class="card-body">
-              <div class="mb-3">
-                <label for="obra-selecionada" class="form-label fw-semibold text-secondary">Obra / Contratante:</label>
-                <select id="obra-selecionada" class="form-select"></select>
+      <!-- ===== SUB 3: CALCULADORA DE QUANTITATIVOS ===== -->
+      <div id="sub-calculadora" class="d-none">
+        <div class="row">
+          <div class="col-lg-8">
+            <div class="card shadow-sm border-0">
+              <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <h5 class="card-title mb-0 fw-bold text-navy">
+                  <i class="bi bi-calculator me-1 text-gold"></i> Calculadora de Revestimento
+                </h5>
+                <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">
+                  Regra Técnica: +10% Perda
+                </span>
               </div>
-              <div class="mb-3">
-                <label for="relatorio-texto" class="form-label fw-semibold text-secondary">Anotações Técnicas da Visita:</label>
-                <textarea id="relatorio-texto" class="form-control" rows="3" placeholder="Ex: Vistoria de conferência de contrapiso e prumo das paredes. Tudo liberado para assentamento do porcelanato..."></textarea>
-              </div>
-              <div class="mb-3">
-                <label for="foto-url" class="form-label fw-semibold text-secondary">Legenda / Identificador Fotográfico:</label>
-                <div class="input-group">
-                  <span class="input-group-text"><i class="bi bi-camera"></i></span>
-                  <input type="text" id="foto-url" class="form-control" placeholder="Ex: Foto 02 - Conferência de esquadro dos banheiros">
+
+              <div class="card-body">
+                <div class="mb-3">
+                  <label for="comprimento" class="form-label fw-semibold text-secondary">Comprimento do Cômodo (m):</label>
+                  <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-arrow-left-right"></i></span>
+                    <input type="number" id="comprimento" class="form-control" step="0.01" placeholder="Ex: 4.50">
+                  </div>
+                </div>
+
+                <div class="mb-3">
+                  <label for="largura" class="form-label fw-semibold text-secondary">Largura do Cômodo (m):</label>
+                  <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-arrow-up-down"></i></span>
+                    <input type="number" id="largura" class="form-control" step="0.01" placeholder="Ex: 3.20">
+                  </div>
+                </div>
+
+                <button class="btn btn-navy w-100 py-2 fw-semibold" onclick="calcularQuantitativos()">
+                  <i class="bi bi-cpu me-1"></i> Processar Memória de Cálculo
+                </button>
+                <div id="aviso-calc" class="d-none" role="alert" aria-live="polite"></div>
+
+                <div id="resultado-calculo" class="result-box p-3 rounded-3 mt-3 d-none">
+                  <h6 class="fw-bold text-navy mb-3 border-bottom pb-2">
+                    <i class="bi bi-clipboard-data me-1"></i> Resumo para Solicitação de Materiais (SM):
+                  </h6>
+                  <div class="row g-2 text-dark">
+                    <div class="col-6">Área Líquida:</div>
+                    <div class="col-6 text-end fw-bold"><span id="res-area">0.00</span> m²</div>
+
+                    <div class="col-6">Piso (+10% quebra):</div>
+                    <div class="col-6 text-end fw-bold text-gold"><span id="res-piso">0.00</span> m²</div>
+
+                    <div class="col-6">Argamassa Estimada:</div>
+                    <div class="col-6 text-end fw-bold"><span id="res-argamassa">0.0</span> kg</div>
+
+                    <div class="col-6">Rejunte Estimado:</div>
+                    <div class="col-6 text-end fw-bold"><span id="res-rejunte">0.0</span> kg</div>
+                  </div>
+
+                  <small class="text-muted d-block mt-2">
+                    *Consumos médios adotados (a validar com o engenheiro): 5 kg/m² para argamassa colante e 0,5 kg/m² para rejunte.
+                  </small>
                 </div>
               </div>
-              <button class="btn btn-gold w-100 py-2 fw-semibold" onclick="adicionarRelatorio()">
-                <i class="bi bi-send-check me-1"></i> Publicar no Portal do Cliente   
-              </button>
-              <div id="aviso-diario" class="d-none" role="alert" aria-live="polite"></div>
             </div>
           </div>
         </div>
       </div>
+
+      <!-- ===== SUB 4: DIÁRIO DE CAMPO ===== -->
+      <div id="sub-diario" class="d-none">
+        <div class="row">
+          <div class="col-lg-8">
+            <div class="card shadow-sm border-0">
+              <div class="card-header bg-white py-3">
+                <h5 class="card-title mb-0 fw-bold text-navy">
+                  <i class="bi bi-journal-plus me-1 text-gold"></i> Novo Registro de Diário de Campo
+                </h5>
+              </div>
+              <div class="card-body">
+                <div class="mb-3">
+                  <label for="obra-selecionada" class="form-label fw-semibold text-secondary">Obra / Contratante:</label>
+                  <select id="obra-selecionada" class="form-select"></select>
+                </div>
+                <div class="mb-3">
+                  <label for="relatorio-texto" class="form-label fw-semibold text-secondary">Anotações Técnicas da Visita:</label>
+                  <textarea id="relatorio-texto" class="form-control" rows="3" placeholder="Ex: Vistoria de conferência de contrapiso e prumo das paredes. Tudo liberado para assentamento do porcelanato..."></textarea>
+                </div>
+                <div class="mb-3">
+                  <label for="foto-url" class="form-label fw-semibold text-secondary">Legenda / Identificador Fotográfico:</label>
+                  <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-camera"></i></span>
+                    <input type="text" id="foto-url" class="form-control" placeholder="Ex: Foto 02 - Conferência de esquadro dos banheiros">
+                  </div>
+                </div>
+                <button class="btn btn-gold w-100 py-2 fw-semibold" onclick="adicionarRelatorio()">
+                  <i class="bi bi-send-check me-1"></i> Publicar no Portal do Cliente
+                </button>
+                <div id="aviso-diario" class="d-none" role="alert" aria-live="polite"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== SUB 5: ORÇAMENTO TÉCNICO (esqueleto; o conteúdo vem nas próximas tarefas) ===== -->
+      <div id="sub-orcamento" class="d-none">
+        <div class="card shadow-sm border-0">
+          <div class="card-body p-4">
+            <h3 class="h5 fw-bold text-navy mb-2">Proposta técnica e orçamentária</h3>
+            <p class="text-muted mb-0">Em construção: o formulário entra na próxima tarefa.</p>
+          </div>
+        </div>
+      </div>
+
     </section>
-
-    <!-- ABA 3: ORÇAMENTO TÉCNICO (esqueleto; o conteúdo vem nas próximas tarefas)-->
-     <section id="aba-orcamento" class="tab-pane-custom d-none">
-      <h2 class="h4 fw-bold text-navy">Proposta técnica e Orçamentária</h2>
-      <p class="text-muted">Em construção: o formulário entra na próxima tarefa.</p>
-     </section>
 
     <!-- ============ ABA: LOGIN ============ -->
     <section id="aba-login" class="tab-pane-custom d-none">

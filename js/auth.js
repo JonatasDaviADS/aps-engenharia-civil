@@ -71,7 +71,7 @@ async function sair() {
 const ABAS_POR_PAPEL = {
   visitante: ["institucional", "login"],
   cliente: ["institucional", "cliente", "login"],
-  engenheiro: ["institucional", "engenheiro", "orcamento", "cliente", "login"],
+  engenheiro: ["institucional", "engenheiro", "login"],
 };
 
 // Papel de quem está usando o site agora (muda ao logar/sair)
@@ -88,7 +88,7 @@ function aplicarPermissoes(papel) {
   papelAtual = ABAS_POR_PAPEL[papel] ? papel : "visitante";
   // se o papel for desconhecido, trata como visitante (mais restrito)
   const permitidas = ABAS_POR_PAPEL[papel] || ABAS_POR_PAPEL.visitante;
-  const todas = ABAS_POR_PAPEL.engenheiro; // a lista completa de abas
+  const todas = ABAS; // a lista completa de abas
 
   todas.forEach((id) => {
     // esconde o botão se a aba NÃO está na lista permitida
