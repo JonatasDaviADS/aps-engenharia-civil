@@ -106,6 +106,11 @@ function aplicarPermissoes(papel) {
   }
 }
 
+// Troca o texto do botão do menu: "Entrar" (sem sessão) ou "Minha  conta" (logado)
+function definirRotuloLogin(texto) {
+  const rotulo = document.getElementById("rotulo-login"); // acha o <span> do index.html
+  if (rotulo) rotulo.textContent = texto;
+}
 // Mostra o formulário OU o painel "logado", conforme a sessão
 async function atualizarTelaLogin() {
   const { data } = await clienteSupabase.auth.getSession();
@@ -120,6 +125,7 @@ async function atualizarTelaLogin() {
     aplicarPermissoes("visitante"); // menu de visitante
     limparPortal();
     limparPainelEngenheiro(); // apaga clientes e obras do engenheiro
+    definirRotuloLogin("Entrar"); // Sem sessão o texto volta ao normal
     return;
   }
 
@@ -133,6 +139,7 @@ async function atualizarTelaLogin() {
   form.classList.add("d-none"); // esconde formulário
   painel.classList.remove("d-none"); // mostra painel
   aplicarPermissoes(perfil ? perfil.papel : "visitante"); // menu do papel
+  definirRotuloLogin("Minha conta"); // Logado texto vira minha conta
   if (perfil && perfil.papel === "engenheiro") {
     carregarClientes(); // select de clientes (cadastro de obra)
     carregarObrasDoDiario(); // select de obras (diário)
