@@ -68,3 +68,50 @@ function somarDias(iso, dias) {
   const [ano, mes, dia] = iso.split("-").map(Number);
   return new Date(ano, mes - 1, dia + dias).toLocaleDateString("sv-SE");
 }
+
+// Ler e preenche o formulário
+// objeto pronto para o banco no supabase
+function lerFormularioOrcamento() {
+  const orc = { obra_id: document.getElementById("orc-obra").value || null };
+
+  for (const coluna in CAMPOS_ORC) {
+    const texto = document.getElementById(CAMPOS_ORC[coluna]).value.trim();
+    if (texto === "") orc[coluna] = null;
+    else if (NUMERICOS.includes(coluna)) orc[coluna] = Number(texto);
+    else orc[coluna] = texto;
+  }
+
+  orc.escopo = document
+    .getElementById("orc-escopo")
+    .value.split("\n")
+    .map((linha) => linha.trim())
+    .filter((linha) => linha !== "");
+
+  return orc;
+}
+
+function preencherFormularioOrcamento(orc) {
+  document.getElementById("orc-obra").value = orc.obra_id || "";
+  for (const coluna in CAMPOS_ORC) {
+    const valor = orc[coluna];
+    document.getElementById(CAMPOS_ORC[coluna]).value =
+      valor === null || valor === undefined ? "" : valor;
+  }
+
+  document.getElementById("orc-escopo").value = (orc.escopo || []).join("\n");
+  atualizarPainelOrcamento();
+}
+
+function novoOrcamento() {
+  orcEditandoId = null;
+  preencherFormularioOrcamento({
+    ...PADRAO_ORC,
+    data: hojeISO(),
+    responsavel: CONFIG.responsavelPadrao,
+    crea: CONFIG.creaPadrao,
+  });
+  document.getElementById("orc-titulo-form").textContent = "Novo orçamento";
+  document.getElementById("orc-msg").className = "mt-3";
+  document.getElementById("orc-msg").textContent = "";
+  marcarLinhaSelecionada();
+}
