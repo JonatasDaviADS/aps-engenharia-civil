@@ -66,7 +66,14 @@ function trocarAba(abaId) {
 
 // Sub-abas do Painel do Engenheiro (os nomes batem com os ids do HTML):
 // botão = btn-sub-NOME, bloco = sub-NOME)
-const SUBABAS = ["criar-cliente", "obra", "calculadora", "diario", "orcamento"];
+const SUBABAS = [
+  "clientes",
+  "criar-cliente",
+  "obra",
+  "calculadora",
+  "diario",
+  "orcamento",
+];
 
 function trocarSubAba(id) {
   SUBABAS.forEach((nome) => {
