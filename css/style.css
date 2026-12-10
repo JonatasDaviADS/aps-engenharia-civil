@@ -165,3 +165,63 @@ body {
   background-color: var(--cor-dourado);
   border: 3px solid #FFFFFF;
 }
+
+.linha-clicavel {
+  cursor: pointer;
+}
+
+.kpi-card{
+  background-color: var(--cor-card);
+  border-left: 4px solid;
+  border-radius: 0.5rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  padding: 0.85rem 1rem;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.kpi-rotulo{
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: #6c757d;
+}
+
+.kpi-valor{
+  font-size: 1.35rem;
+  font-weight: 700;
+}
+
+.bg-gold{
+  background-color: var(--cor-dourado) !important;
+}
+
+.orc-secao{
+  font-weight: 700;
+  color: var(--cor-marinho);
+  border-bottom: 2px solid var(--cor-dourado-claro);
+  padding-bottom: 0.35rem;
+  margin: 1.25rem 0 0.75rem;
+}
+
+.orc-folha{
+  max-width: 800px;
+  margin: 0 auto;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+#area-impressao{
+  display: none;
+}
+
+@media print{
+  body > *:not(#area-impressao){
+    display: none !important;
+  }
+  #area-impressao{
+    display: block !important;
+  }
+}
