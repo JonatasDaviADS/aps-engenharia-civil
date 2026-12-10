@@ -141,8 +141,9 @@ async function atualizarTelaLogin() {
   aplicarPermissoes(perfil ? perfil.papel : "visitante"); // menu do papel
   definirRotuloLogin("Minha conta"); // Logado texto vira minha conta
   if (perfil && perfil.papel === "engenheiro") {
-    carregarClientes(); // select de clientes (cadastro de obra)
-    carregarObrasDoDiario(); // select de obras (diário)
+    await carregarClientes(); // select de clientes (cadastro de obra)
+    await carregarObras(); // select de obras (diário e orçamento)
+    carregarOrcamentos(); // painel do orçamento
   }
   // cliente e engenheiro têm Portal: carrega as obras que a RLS permite
   if (perfil && (perfil.papel === "cliente" || perfil.papel === "engenheiro")) {
