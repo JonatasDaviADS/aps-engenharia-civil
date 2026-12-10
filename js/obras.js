@@ -56,3 +56,20 @@ function filtrarObrasDoDiario() {
     select.appendChild(opcao);
   });
 }
+
+// Limpa o HTML do engenheiro ao sair e clientes não enxergam nomes de outros clientes
+function limparPainelEngenheiro() {
+  obrasCache = [];
+  limparClientes();
+
+  const clientes = document.getElementById("cad-cliente");
+  clientes.innerHTML = "";
+  const aviso = criarElemento("option", "Faça login como engenheiro");
+  aviso.value = "";
+  clientes.appendChild(aviso);
+
+  document.getElementById("diario-cliente").innerHTML = "";
+  document.getElementById("obra-selecionada").innerHTML = "";
+
+  limparOrcamentos();
+}
