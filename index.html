@@ -121,7 +121,7 @@
       </div>
     </section>
 
-      <!-- ABA 2: PAINEL DO ENGENHEIRO (RF03, RF04, RF05) -->
+    <!-- ABA 2: PAINEL DO ENGENHEIRO (RF03, RF04, RF05) -->
     <section id="aba-engenheiro" class="tab-pane-custom d-none">
 
       <div class="mb-4 pb-2 border-bottom">
@@ -131,6 +131,9 @@
 
       <!-- Sub-menu: cada botão mostra um bloco abaixo (trocarSubAba no app.js) -->
       <div class="d-flex flex-wrap gap-2 mb-4" id="sub-menu-engenheiro">
+        <button class="btn btn-sm btn-outline-secondary" id="btn-sub-clientes" onclick="trocarSubAba('clientes')">
+          <i class="bi bi-people me-1"></i> Clientes
+        </button>
         <button class="btn btn-sm btn-outline-secondary" id="btn-sub-criar-cliente" onclick="trocarSubAba('criar-cliente')">
           <i class="bi bi-person-plus me-1"></i> Criar Cliente
         </button>
@@ -146,6 +149,37 @@
         <button class="btn btn-sm btn-outline-secondary" id="btn-sub-orcamento" onclick="trocarSubAba('orcamento')">
           <i class="bi bi-file-earmark-text me-1"></i> Orçamento Técnico
         </button>
+      </div>
+
+      <!-- ==== SUB 0: LISTA DE CLIENTES (busca rápida) ==== -->
+      <div id="sub-clientes" class="d-none">
+        <div class="card shadow-sm border-0">
+          <div class="card-body p-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+              <h3 class="h5 fw-bold text-navy mb-0">
+                <i class="bi bi-people me-1 text-gold"></i> Clientes
+                <span class="badge text-bg-light border ms-1" id="total-clientes">0</span>
+              </h3>
+              <button class="btn btn-sm btn-gold" onclick="trocarSubAba('criar-cliente')">
+                <i class="bi bi-person-plus me-1"></i> Novo cliente 
+              </button>
+      </div>
+      <div class="input-group mb-3">
+        <span class="input-group-text"><i class="bi bi-search"></i></span>
+        <input type="search" id="busca-cliente" class="form-control" list="datalist-clientes" placeholder="Buscar por nome, e-mail ou telefone">
+      </div>
+      <datalist id="datalist-clientes"></datalist>
+
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light">
+            <tr><th>Nome</th><th>E-mail</th><th>Telefone</th><th></th></tr>
+          </thead>
+          <tbody id="tabela-clientes"></tbody>
+        </table>
+      </div>
+          </div>
+        </div>
       </div>
 
       <!-- ===== SUB 1: CRIAR CLIENTE (esqueleto; o formulário entra na próxima etapa) ===== -->
