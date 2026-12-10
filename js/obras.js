@@ -27,3 +27,32 @@ async function carregarObras() {
   filtrarObrasDoDiario();
   preencherObrasDoOrcamento();
 }
+
+// Diário mostra obras de clientes escolhidos ou todas
+function filtrarObrasDoDiario() {
+  const select = document.getElementById("obra-selecionada");
+  const idCliente = document.getElementById("diario-cliente").value;
+  select.innerHTML = "";
+
+  const obras = idCliente
+    ? obrasCache.filter((o) => o.cliente_id === idCliente)
+    : obrasCache;
+
+  if (obras.length === 0) {
+    const vazia = criarElemento(
+      "option",
+      idCliente ? "Este cliente ainda não tem obra" : "Nenhuma obra cadastrada",
+    );
+    vazia.value = "";
+    vazia.disabled = true;
+    vazia.selected = true;
+    select.appendChild(vazia);
+    return;
+  }
+
+  obras.forEach((obra) => {
+    const opcao = criarElemento("option", `${obra.codigo} - ${obra.nome}`);
+    opcao.value = obra.id;
+    select.appendChild(opcao);
+  });
+}
