@@ -168,10 +168,151 @@ function atualizarPainelOrcamento() {
 
   const sit = situacaoValidade(orc);
   const selo = document.getElementById("kpi-validade-status");
-  document.getElementById("kpi-validade").textContent = sit ? `até ${formatarData(sit.vence)}` : "-";
+  document.getElementById("kpi-validade").textContent = sit
+    ? `até ${formatarData(sit.vence)}`
+    : "-";
 
   selo.className = sit ? `badge text-bg-${sit.cor}` : "d-none";
   selo.textContent = sit ? sit.rotulo : "";
 
   renderizarPreviaOrcamento(orc, p);
+}
+
+// Obra escolhida --- preenhce contratante e local
+// Monta as opções do select de obras a partir do obrasCache
+function preencherObrasDoOrcamento() {
+  const select = document.getElementById("orc-obra");
+  const escolhida = select.value;
+  select.innerHTML = "";
+  const primeira = criarElemento("option", "Selecione a obra");
+  primeira.value = "";
+  select.appendChild(primeira);
+
+  obrasCache.forEach((obra) => {
+    const texto = `${obra.codigo} - ${obra.nome} (${nomeDoCliente(obra.cliente_id)})`;
+    const opcao = criarElemento("option", texto);
+    opcao.value = obra.id;
+    select.appendChild(opcao);
+  });
+  select.value = escolhida;
+}
+
+// Escolher uma obra, preenche contratante e local do serviço
+function aoEscolherObraOrcamento() {
+  const obra = obrasCache.find(
+    (o) => o.id === document.getElementById("orc-obra").value,
+  );
+  if (!obra) return;
+
+  const contratante = document.getElementById("orc-contratante");
+  const localServ = document.getElementById("orc-local");
+  if (!contratante.value) contratante.value = nomeDoCliente(obra.cliente_id);
+  if (!localServ.value) localServ.value = obra.local || "";
+  atualizarPainelOrcamento();
+}
+
+// Formulario WORD cedido pelo engenheiro
+function linhaRotulo(rotulo, valor) {
+  const p = criarElemento("p", null, "mb-1");
+  p.appendChild(criarElemento("strong", `${rotulo}: `));
+  p.appendChild(document.createTextNode(valor || "-"));
+  return p;
+}
+
+function listaDeItens(itens) {
+  const ul = criarElemento("ul", null, "mb-2");
+  itens.forEach((item) => ul.appendChild(criarElemento("li", item)));
+  return ul;
+}
+
+function renderizarPreviaOrcamento(orc, p) {
+  const area = document.getElementById("orc-preview");
+  area.innerHTML = "";
+
+  area.appendChild(
+    criarElemento(
+      "h4",
+      `PROPOSTA TÉCNICA E ORÇAMENTÁRIA Nº ${orc.numero || "___"}`,
+      "fw-bold text-navy text-center mb-3",
+    ),
+  );
+  area.appendChild(linhaRotulo("CONTRATANTE", orc.contratante));
+  area.appendChild(linhaRotulo("LOCAL DO SERVIÇO", orc.local_servico));
+  area.appendChild(linhaRotulo("OBJETO", orc.objeto));
+  area.appendChild(
+    linhaRotulo(
+      "RESPONSÁVEL TÉCNICO",
+      `${orc.responsavel || ""} | ${orc.crea || ""}`,
+    ),
+  );
+  area.appendChild(linhaRotulo("DATA", orc.data ? formatarData(orc.data) : ""));
+  area.appendChild(
+    linhaRotulo(
+      "VALIDADE DA PROPOSTA",
+      orc.validade_dias ? `${orc.validade_dias} dias` : "",
+    ),
+  );
+
+  // Diretrizes
+  area.appendChild(
+    criarElemento(
+      "h6",
+      "1. DIRETRIZES TÉCNICAS E PARECER DE ENGENHARIA",
+      "fw-bold mt-4",
+    ),
+  );
+  (orc.diretrizes || "-").split("\n").forEach((par) => {
+    if (par.trim()) area.appendChild(criarElemento("p", par, "mb-2"));
+  });
+
+  // ESCOPO
+  area.appendChild(
+    criarElemento("h6", "2. ESCOPO RESUMIDO DOS SERVIÇOS", "fw-bold mt-4"),
+  );
+  area.appendChild(listaDeItens(orc.escopo.length ? orc.escopo : ["-"]));
+
+  // Condições financeiras
+  area.appendChild(
+    criarElemento(
+      "h6",
+      "3. CONDIÇÕES FINANCEIRAS E FLUXO DE DESEMBOLSO",
+      "fw-bold mt-4",
+    ),
+  );
+  area.appendChild(
+    linhaRotulo(
+      "VALOR GLOBAL FECHADO (MÃO DE OBRA E MATERIAIS INCLUSOS)",
+      moeda(p.valor),
+    ),
+  );
+
+  area.appendChild(criarElemento("p", "Fluxo de pagamento proposto:", "mb-1"));
+  area.appendChild(
+    listaDeItens([
+      `${p.pe}% de Entrada / Sinal: ${moeda(p.entrada)} ${orc.gatilho_entrada || ""}`,
+      `${p.pi}% Intermediário: ${moeda(p.inter)} ${orc.gatilho_intermediaria || ""}`,
+      `${p.ps}% Saldo Final: ${moeda(p.saldo)} ${orc.gatilho_saldo || ""}`,
+    ]),
+  );
+  area.appendChild(linhaRotulo("Prazo de Execução", orc.prazo));
+  area.appendChild(linhaRotulo("Garantia Técnica", orc.garantia));
+
+  // OBSERVAÇÕES
+  if (orc.observacoes) {
+    area.appendChild(criarElemento("h6", "4. OBSERVAÇÕES", "fw-bold mt-4"));
+    area.appendChild(
+      listaDeItens(orc.observacoes.split("\n").filter((l) => l.trim())),
+    );
+  }
+
+  // ASSINATURA
+  const assinatura = criarElemento("div", null, "text-center mt-5");
+  assinatura.appendChild(criarElemento("div", "_____________________________"));
+  assinatura.appendChild(
+    criarElemento("div", orc.responsavel || "", "fw-semibold"),
+  );
+  assinatura.appendChild(
+    criarElemento("div", orc.crea || "", "small text-muted"),
+  );
+  area.appendChild(assinatura);
 }
