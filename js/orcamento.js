@@ -115,3 +115,63 @@ function novoOrcamento() {
   document.getElementById("orc-msg").textContent = "";
   marcarLinhaSelecionada();
 }
+
+// Cálculos do painel (dashboard)
+
+// Divide o valor global em entrada / intermediária / saldo
+function calcularParcelas(orc) {
+  const valor = Number(orc.valor) || 0;
+  const pe = Number(orc.pct_entrada) || 0;
+  const pi = Number(orc.pct_intermediaria) || 0;
+  const ps = 100 - pe - pi;
+
+  const entrada = centavos((valor * pe) / 100);
+  const inter = centavos((valor * pi) / 100);
+  const saldo = centavos(valor - entrada - inter);
+
+  return { valor, pe, pi, ps, entrada, inter, saldo };
+}
+
+// verificação da validade
+function situacaoValidade(orc) {
+  if (!orc.data || !orc.validade_dias) return null;
+  const vence = somarDias(orc.data, Number(orc.validade_dias));
+  const hoje = hojeISO();
+
+  if (vence < hoje) return { vence, rotulo: "Vencida", cor: "danger" };
+  if (vence <= somarDias(hoje, 3))
+    return { vence, rotulo: "Vence em breve", cor: "warning" };
+  return { vence, rotulo: "Vigente", cor: "success" };
+}
+
+function atualizarPainelOrcamento() {
+  const orc = lerFormularioOrcamento();
+  const p = calcularParcelas(orc);
+
+  document.getElementById("orc-pct-saldo").value = p.ps;
+
+  document.getElementById("kpi-valor").textContent = moeda(p.valor);
+  document.getElementById("kpi-entrada").textContent = moeda(p.entrada);
+  document.getElementById("kpi-inter").textContent = moeda(p.inter);
+  document.getElementById("kpi-saldo").textContent = moeda(p.saldo);
+  document.getElementById("kpi-pct-entrada").textContent = `${p.pe}%`;
+  document.getElementById("kpi-pct-inter").textContent = `${p.pi}%`;
+  document.getElementById("kpi-pct-saldo").textContent = `${p.ps}%`;
+
+  const pcts = p.ps < 0 ? [0, 0, 0] : [p.pe, p.pi, p.ps];
+  ["barra-entrada", "barra-inter", "barra-saldo"].forEach((id, i) => {
+    document.getElementById(id).style.width = `${pcts[i]}%`;
+  });
+
+  document.getElementById("kpi-prazo").textContent = orc.prazo || "-";
+  document.getElementById("kpi-garantia").textContent = orc.garantia || "-";
+
+  const sit = situacaoValidade(orc);
+  const selo = document.getElementById("kpi-validade-status");
+  document.getElementById("kpi-validade").textContent = sit ? `até ${formatarData(sit.vence)}` : "-";
+
+  selo.className = sit ? `badge text-bg-${sit.cor}` : "d-none";
+  selo.textContent = sit ? sit.rotulo : "";
+
+  renderizarPreviaOrcamento(orc, p);
+}
