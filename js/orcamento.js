@@ -362,3 +362,117 @@ async function salvarOrcamento(evento) {
   mostrarMensagemOrc("Orçamento salvo.", "success");
   await carregarOrcamentos();
 }
+
+// Orçamentos salvos
+async function carregarOrcamentos() {
+  const { data, error } = await clienteSupabase
+    .from("orcamentos")
+    .select("*, obras(codigo, nome)")
+    .order("criado_em", { ascending: false });
+  if (error) console.error(error);
+  orcamentosCache = error || !data ? [] : data;
+  renderizarListaOrcamentos();
+}
+
+function renderizarListaOrcamentos() {
+  const corpo = document.getElementById("tabela-orcamentos");
+  corpo.innerHTML = "";
+
+  const total = orcamentosCache.reduce(
+    (soma, o) => soma + Number(o.valor || 0),
+    0,
+  );
+  const vigentes = orcamentosCache.filter((o) => {
+    const sit = situacaoValidade(o);
+    return sit && sit.rotulo !== "Vencida";
+  }).length;
+  document.getElementById("kpi-qtd-orc").textContent = orcamentosCache.length;
+  document.getElementById("kpi-total-orc").textContent = moeda(total);
+  document.getElementById("kpi-vigentes-orc").textContent = vigentes;
+
+  if (orcamentosCache.length === 0) {
+    const linha = document.createElement("tr");
+    const celula = criarElemento(
+      "td",
+      "Nenhum orçamento salvo.",
+      "text-muted text-center",
+    );
+    celula.colSpan = 4;
+    linha.appendChild(celula);
+    corpo.appendChild(linha);
+    return;
+  }
+
+  orcamentosCache.forEach((orc) => {
+    const linha = document.createElement("tr");
+    linha.className = "linha-clicavel";
+    linha.dataset.id = orc.id;
+    linha.appendChild(criarElemento("td", orc.numero || "-", "fw-semibold"));
+    linha.appendChild(criarElemento("td", orc.obras ? orc.obras.codigo : "-"));
+    linha.appendChild(criarElemento("td", moeda(orc.valor), "text-end"));
+
+    const sit = situacaoValidade(orc);
+    const celulaSit = document.createElement("td");
+    celulaSit.appendChild(
+      criarElemento(
+        "span",
+        sit ? sit.rotulo : "-",
+        sit ? `badge text-bg-${sit.cor}` : "",
+      ),
+    );
+    linha.appendChild(celulaSit);
+
+    linha.addEventListener("click", () => abrirOrcamento(orc.id));
+    corpo.appendChild(linha);
+  });
+  marcarLinhaSelecionada();
+}
+
+function abrirOrcamento(id) {
+  const orc = orcamentosCache.find((o) => o.id === id);
+  if (!orc) return;
+  orcEditandoId = id;
+  preencherFormularioOrcamento(orc);
+  document.getElementById("orc-titulo-form").textContent =
+    `Editando orçamento Nº ${orc.numero || "s/ número"}`;
+  document.getElementById("orc-msg").className = "mt-3";
+  document.getElementById("orc-msg").textContent = "";
+  marcarLinhaSelecionada();
+}
+
+function marcarLinhaSelecionada() {
+  document.querySelectorAll("#tabela-orcamentos tr").forEach((tr) => {
+    tr.classList.toggle("table-active", tr.dataset.id === orcEditandoId);
+  });
+}
+
+function imprimirOrcamento() {
+  const area = document.getElementById("area-impressao");
+  area.innerHTML = "";
+  area.appendChild(document.getElementById("orc-preview").cloneNode(true));
+  window.print();
+}
+
+function limparOrcamentos() {
+  orcamentosCache = [];
+  document.getElementById("orc-obra").innerHTML = "";
+  renderizarListaOrcamentos();
+  novoOrcamento();
+}
+
+// Faz a ligação dos eventos
+document.addEventListener("DOMContentLoaded", () => {
+  const form = document.getElementById("form-orcamento");
+  form.addEventListener("submit", salvarOrcamento);
+  form.addEventListener("input", atualizarPainelOrcamento);
+  document
+    .getElementById("orc-obra")
+    .addEventListener("change", aoEscolherObraOrcamento);
+  document
+    .getElementById("btn-orc-novo")
+    .addEventListener("click", novoOrcamento);
+  document
+    .getElementById("btn-orc-imprimir")
+    .addEventListener("click", imprimirOrcamento);
+  novoOrcamento();
+});
