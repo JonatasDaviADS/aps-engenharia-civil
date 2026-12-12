@@ -316,3 +316,49 @@ function renderizarPreviaOrcamento(orc, p) {
   );
   area.appendChild(assinatura);
 }
+
+// SALVAR insert ou update para o supabase
+function mostrarMensagemOrc(texto, tipo) {
+  const caixa = document.getElementById("orc-msg");
+  caixa.className = `alert alert-${tipo} mt-3`;
+  caixa.textContent = texto;
+}
+
+async function salvarOrcamento(evento) {
+  evento.preventDefault();
+  const orc = lerFormularioOrcamento();
+  const p = calcularParcelas(orc);
+
+  if (!orc.obra_id) return mostrarMensagemOrc("Escolha a obra.", "warning");
+  if (!(p.valor > 0))
+    return mostrarMensagemOrc(
+      "Informe o valor global (maior que zero).",
+      "warning",
+    );
+  if (p.pe < 0 || p.pi < 0 || p.ps < 0)
+    return mostrarMensagemOrc(
+      "Entrada + intermediária não podem passar de 100%.",
+      "warning",
+    );
+
+  const botao = document.getElementById("btn-orc-salvar");
+  botao.disabled = true;
+
+  const consulta = orcEditandoId
+    ? clienteSupabase.from("orcamentos").update(orc).eq("id", orcEditandoId)
+    : clienteSupabase.from("orcamentos").insert(orc);
+  const { data, error } = await consulta.select("id").single();
+
+  botao.disabled = false;
+
+  if (error) {
+    console.error(error);
+    return mostrarMensagemOrc("Não foi possível salvar o orçamento.", "danger");
+  }
+
+  orcEditandoId = data.id;
+  document.getElementById("orc-titulo-form").textContent =
+    `Editando orçamento Nº ${orc.numero || "s/ número"}`;
+  mostrarMensagemOrc("Orçamento salvo.", "success");
+  await carregarOrcamentos();
+}
