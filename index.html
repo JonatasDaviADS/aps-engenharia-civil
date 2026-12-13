@@ -382,15 +382,66 @@
         </div>
       </div>
 
-      <!-- ===== SUB 5: ORÇAMENTO TÉCNICO (esqueleto; o conteúdo vem nas próximas tarefas) ===== -->
+      <!-- ===== SUB 5: ORÇAMENTO TÉCNICO (painel _ formulário _ prévia) ===== -->
       <div id="sub-orcamento" class="d-none">
-        <div class="card shadow-sm border-0">
-          <div class="card-body p-4">
-            <h3 class="h5 fw-bold text-navy mb-2">Proposta técnica e orçamentária</h3>
-            <p class="text-muted mb-0">Em construção: o formulário entra na próxima tarefa.</p>
+
+        <!-- PARTE A: cards do painel (atualizam enquanto digita) -->
+        <div class="row g-3 mb-3">
+          <div class="col-md-3">
+            <div class="kpi-card border-gold">
+              <span class="kpi-rotulo">Valor global</span>
+              <span class="kpi-valor text-navy" id="kpi-valor">R$ 0,00</span>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="kpi-card border-navy">
+              <span class="kpi-rotulo">Entrada (<span id="kpi-pct-entrada">40%</span>)</span>
+              <span class="kpi-valor" id="kpi-entrada">R$ 0,00</span>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="kpi-card border-navy">
+              <span class="kpi-rotulo">Intermediária (<span id="kpi-pct-inter">30%</span>)</span>
+              <span class="kpi-valor" id="kpi-inter">R$ 0,00</span>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="kpi-card border-navy">
+              <span class="kpi-rotulo">Saldo final (<span id="kpi-pct-saldo">30%</span>)</span>
+              <span class="kpi-valor" id="kpi-saldo">R$ 0,00</span>
+            </div>
           </div>
         </div>
-      </div>
+
+        <!-- Barra do fluxo de desembolso -->
+        <div class="progress mb-3" style="height: 22px;" role="img" aria-label="Fluxo de desembolso">
+          <div class="progress-bar bg-navy" id="barra-entrada">Entrada</div>
+          <div class="progress-bar bg-gold" id="barra-inter">Intermediária</div>
+          <div class="progress-bar bg-secondary" id="barra-saldo">Saldo</div>
+        </div>
+
+        <!-- Validade, prazo e garantia -->
+        <div class="row g-3 mb-4">
+          <div class="col-md-4">
+            <div class="kpi-card border-gold">
+              <span class="kpi-rotulo">Validade</span>
+              <span class="fw-bold" id="kpi-validade">—</span>
+              <span id="kpi-validade-status" class="d-none"></span>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="kpi-card border-gold">
+              <span class="kpi-rotulo">Prazo de execução</span>
+              <span class="fw-bold" id="kpi-prazo">—</span>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="kpi-card border-gold">
+              <span class="kpi-rotulo">Garantia técnica</span>
+              <span class="fw-bold" id="kpi-garantia">—</span>
+            </div>
+          </div>
+        </div>
 
     </section>
 
