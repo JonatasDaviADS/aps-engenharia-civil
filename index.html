@@ -571,7 +571,51 @@
               </div>
             </div>
            </div>
-          <!-- 3G-6: PARTE C (orçamentos salvos) entra aqui -->
+           
+          <!-- PARTE C: orçamentos salvos (coluna da direita) -->
+          <div class="col-lg-5">
+            <div class="card shadow-sm border-0">
+              <div class="card-header bg-white py-3">
+                <h5 class="card-title mb-0 fw-bold text-navy">
+                  <i class="bi bi-folder2-open me-1 text-gold"></i> Orçamentos salvos
+                </h5>
+              </div>
+              <div class="card-body">
+
+                
+                <div class="row text-center g-2 mb-3">
+                  <div class="col-4">
+                    <div class="small text-muted">Total</div>
+                    <div class="fw-bold" id="kpi-qtd-orc">0</div>
+                  </div>
+                  <div class="col-4">
+                    <div class="small text-muted">Vigentes</div>
+                    <div class="fw-bold" id="kpi-vigentes-orc">0</div>
+                  </div>
+                  <div class="col-4">
+                    <div class="small text-muted">Soma</div>
+                    <div class="fw-bold small" id="kpi-total-orc">R$ 0,00</div>
+                  </div>
+                </div>
+
+                
+                <div class="table-responsive">
+                  <table class="table table-sm table-hover align-middle mb-0">
+                    <thead class="table-light">
+                      <tr>
+                        <th>Nº</th>
+                        <th>Obra</th>
+                        <th class="text-end">Valor</th>
+                        <th>Situação</th>
+                      </tr>
+                    </thead>
+                    <tbody id="tabela-orcamentos"></tbody>
+                  </table>
+                </div>
+                <small class="text-muted d-block mt-2">Clique numa linha para abrir e editar.</small>
+              </div>
+            </div>
+          </div>
          </div>
          <!-- 3G-7: PARTE D (pré-visualização) entra aqui -->
         </div>
