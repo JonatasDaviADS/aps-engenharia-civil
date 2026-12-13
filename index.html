@@ -508,7 +508,51 @@
                   <div class="mb-3">
                     <textarea id="orc-escopo" class="form-control" rows="5" placeholder="Um item por linha. Ex.: Acompanhamento diário: fiscalização técnica..."></textarea>
                   </div>
-                  <!-- 3G-4: condições financeiras entram aqui -->
+
+                  <h6 class="orc-secao">3. Condições financeiras</h6>
+                  <div class="mb-3">
+                    <label for="orc-valor" class="form-label">Valor global fechado (R$)</label>
+                    <input type="number" id="orc-valor" class="form-control" min="0" step="0.01" placeholder="19275.00">
+                  </div>
+                  <div class="row g-3 mb-3">
+                    <div class="col-4">
+                      <label for="orc-pct-entrada" class="form-label">% Entrada</label>
+                      <input type="number" id="orc-pct-entrada" class="form-control" min="0" max="100">
+                    </div>
+                                        <div class="col-4">
+                      <label for="orc-pct-inter" class="form-label">% Intermediária</label>
+                      <input type="number" id="orc-pct-inter" class="form-control" min="0" max="100">
+                    </div>
+                    <div class="col-4">
+                      <label for="orc-pct-saldo" class="form-label">% Saldo</label>
+                      <input type="number" id="orc-pct-saldo" class="form-control" readonly tabindex="-1">
+                    </div>
+                  </div>
+                  <div class="mb-2">
+                    <label for="orc-gat-entrada" class="form-label small">Quando paga a entrada</label>
+                    <input type="text" id="orc-gat-entrada" class="form-control form-control-sm">
+                  </div>
+                  <div class="mb-2">
+                    <label for="orc-gat-inter" class="form-label small">Quando paga a intermediária</label>
+                    <input type="text" id="orc-gat-inter" class="form-control form-control-sm">
+                  </div>
+                  <div class="mb-3">
+                    <label for="orc-gat-saldo" class="form-label small">Quando paga o saldo</label>
+                    <input type="text" id="orc-gat-saldo" class="form-control form-control-sm">
+                  </div>
+                  <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                      <label for="orc-prazo" class="form-label">Prazo de execução</label>
+                      <input type="text" id="orc-prazo" class="form-control" placeholder="05 a 08 dias úteis">
+                    </div>
+                    <div class="col-md-6">
+                      <label for="orc-garantia" class="form-label">Garantia técnica</label>
+                      <input type="text" id="orc-garantia" class="form-control">
+                    </div>
+                  </div>
+
+
+
                   <!-- 3G-5: observações entram aqui -->
 
                   <div class="d-flex gap-2">
