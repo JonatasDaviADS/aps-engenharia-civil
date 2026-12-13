@@ -443,8 +443,81 @@
           </div>
         </div>
 
-        <!-- AQUI ENTRAM AS PARTES B, C e D (próximos blocos) -->
+        <!-- PARTES B e C: Formulário e orçamentos salvos, lado a lado -->
+         <div class="row g-4">
 
+          <!-- PARTE B: formulário (arquivo de word cedido pelo engenherio) -->
+           <div class="col-lg-7">
+            <div class="card shadow-sm border-0">
+              <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <h5 class="card-title mb-0 fw-bold text-navy" id="orc-titulo-form">Novo orçamento</h5>
+                <button type="button" id="btn-orc-novo" class="btn btn-sm btn-outline-secondary">
+                  <i class="bi bi-file-earmark-plus me-1"></i> Novo
+                </button>
+              </div>
+              <div class="card-body">
+                <form id="form-orcamento" novalidate>
+                  <h6 class="orc-secao">Cabeçalho</h6>
+                  <div class="mb-3">
+                    <label for="orc-obra" class="form-label">Obra</label>
+                    <select id="orc-obra" class="form-select" required></select>
+                  </div>
+                                    <div class="row g-3 mb-3">
+                    <div class="col-md-4">
+                      <label for="orc-numero" class="form-label">Nº da proposta</label>
+                      <input type="text" id="orc-numero" class="form-control" placeholder="59/2026">
+                    </div>
+                    <div class="col-md-4">
+                      <label for="orc-data" class="form-label">Data</label>
+                      <input type="date" id="orc-data" class="form-control">
+                    </div>
+                    <div class="col-md-4">
+                      <label for="orc-validade" class="form-label">Validade (dias)</label>
+                      <input type="number" id="orc-validade" class="form-control" min="1">
+                    </div>
+                  </div>
+                  <div class="mb-3">
+                    <label for="orc-contratante" class="form-label">Contratante</label>
+                    <input type="text" id="orc-contratante" class="form-control">
+                  </div>
+                  <div class="mb-3">
+                    <label for="orc-local" class="form-label">Local do serviço</label>
+                    <input type="text" id="orc-local" class="form-control">
+                  </div>
+                  <div class="mb-3">
+                    <label for="orc-objeto" class="form-label">Objeto</label>
+                    <textarea id="orc-objeto" class="form-control" rows="2"></textarea>
+                  </div>
+                  <div class="row g-3 mb-3">
+                    <div class="col-md-7">
+                      <label for="orc-responsavel" class="form-label">Responsável técnico</label>
+                      <input type="text" id="orc-responsavel" class="form-control">
+                    </div>
+                    <div class="col-md-5">
+                      <label for="orc-crea" class="form-label">CREA</label>
+                      <input type="text" id="orc-crea" class="form-control">
+                    </div>
+                  </div>
+                  <!-- 3G-3: diretrizes e escopo entram aqui -->
+                  <!-- 3G-4: condições financeiras entram aqui -->
+                  <!-- 3G-5: observações entram aqui -->
+
+                  <div class="d-flex gap-2">
+                    <button type="submit" id="btn-orc-salvar" class="btn btn-navy flex-fill">
+                      <i class="bi bi-save me-1"></i> Salvar orçamento
+                    </button>
+                    <button type="button" id="btn-orc-imprimir" class="btn btn-outline-secondary">
+                      <i class="bi bi-printer me-1"></i> Imprimir / PDF
+                    </button>
+                  </div>
+                  <div id="orc-msg" class="mt-3" role="alert"></div>
+                </form>
+              </div>
+            </div>
+           </div>
+          <!-- 3G-6: PARTE C (orçamentos salvos) entra aqui -->
+         </div>
+         <!-- 3G-7: PARTE D (pré-visualização) entra aqui -->
         </div>
 
     </section>
