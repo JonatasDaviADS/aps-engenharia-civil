@@ -157,10 +157,9 @@ async function criarCliente(evento) {
   document.getElementById("btn-obra-novo-cliente").classList.add("d-none");
 
   // Chama a Edge Function. O supabase-js envia o token do engenheiro sozinho.
-  const { data, error } = await clienteSupabase.functions.invoke(
-    "criar-cliente",
-    { body: { nome, email, telefone, senha } },
-  );
+  const { data, error } = await clienteSupabase.functions.invoke("smart-api", {
+    body: { nome, email, telefone, senha },
+  });
 
   botao.disabled = false;
 
