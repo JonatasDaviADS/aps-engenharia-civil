@@ -1,3 +1,4 @@
+// @ts-nocheck - arquivo roda no Deno(Supabase)
 // === 
 // criar-cliente: Edge Function (roda no SERVIDOR do Supabase)
 //  Só o engenheiro logado pode usar. Cria login + perfis do cliente
